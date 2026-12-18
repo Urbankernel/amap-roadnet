@@ -1,0 +1,107 @@
+# 高德道路矢量路网获取工具 —— 配置示例
+# 复制 config/example.yaml 为 config/config.yaml 修改后使用（程序默认读取 config/config.yaml）：
+#   cp config/example.yaml config/config.yaml
+# collect 与 optimize 两个子命令的可配置参数均在本文件设置，所有字段均可被命令行参数覆盖（CLI 优先级高于本文件）
+
+# 高德 Web 服务 key 获取方式（多 key 轮换）：
+#   file: "keys.txt"  → 推荐：读取本目录下 keys.txt（复制 example.keys.txt 为 keys.txt 后填入 key，每行一个）
+#   key: ""           → 或直接填单个 key（与 file 二选一；都不填则回退环境变量 AMAP_KEY / --ask-key）
+keys:
+  file: "keys.txt"
+  # key: ""
+
+# 研究范围：三种输入方式（type 三选一，命令行可覆盖）
+#   type: admin → 行政区：city（名称）或 adcode（编码），程序调高德行政区划 API 取边界
+#   type: bbox  → 经纬度矩形：bbox
+#   type: file  → 本地面要素文件：file 路径（GeoJSON / Shapefile / GPKG）
+study_area:
+  type: admin              # admin | bbox | file
+  # --- admin 方式（type=admin 时，city 与 adcode 填其一）---
+  city: "杨浦区"                # 城市名称，如「浦东新区」
+  adcode: ""              # 行政区编码，如 310115
+  # --- bbox 方式（type=bbox 时）---
+  bbox: [114.050, 22.530, 114.062, 22.540]   # GCJ-02，经度在前
+  # --- file 方式（type=file 时）---
+  file: ""                # 面要素文件路径，如 data/scope.geojson
+  coord: "gcj02"          # 面要素文件坐标系：gcj02（已是火星坐标，不转换）| wgs84（CGCS2000/WGS84，自动转 GCJ-02）
+
+# 采样与 OD 构造
+sampling:
+  # spacing: 0.005          # 格网间距（度），约 555m
+  spacing_stages: [0.018, 0.009, 0.0045]   # 多阶段间距（先粗后细，约 2km→1km→500m）；
+                                              # 与 spacing 二选一，配置后覆盖 spacing，逐阶段采样请求
+  max_waypoints: 10       # 单次请求途经点上限（默认 10；高德 v5 实际上限 16，可调大以进一步省请求量）
+  interleave_zones: 0     # 分散执行：OD 分区交错数量（0=顺序执行；>1 轮转调度，配额不足时覆盖面更均匀）
+  od_mode: "snake"        # OD 构造模式：snake（蛇形途经点，默认）| random（随机 OD，od_num 驱动覆盖）
+                          #   | dispersed（分散 OD，优先较少做端点的点，覆盖更均匀）
+  random_od_num: 0        # od_mode=random / dispersed 时的 OD 数量（0 时回退蛇形）
+  random_seed: 0          # 随机 OD 种子（0=不固定）
+
+# 高德 v5 路线规划2.0 接口参数
+api:
+  strategy: "32"          # 默认 32（多条候选）；0/1/2 单条；33~45 其他策略
+  show_fields: "polyline,cost,navi,tmcs"   # polyline 必传，其余按需
+  timeout: 10.0
+
+# 拓扑构建
+topology:
+  plain_crs: ""           # 留空则按中心经度自动选 6° 带 UTM
+  snap_buffer_m: 0.0      # 端点吸附距离（米），>0 启用联通性修复
+  merge_links: true       # 同向共线路段合并（拓扑优化，解决 link==segment 偏碎）
+  merge_angle_threshold: 40.0   # 合并夹角阈值（度），相邻段偏离共线小于该值视为同路
+  merge_accu_length: null       # 合并累计长度上限（米），null 不限制
+  merge_double_links: true      # 合并连接相同两节点的重复/双向 link
+  clean_geometry: true          # 导出前几何清洗（剔除无效/退化/零长 link + 清理孤立 node + 重映射连续 ID）
+  min_link_length_m: 1.0        # 清洗时剔除长度小于该值（米）的退化 link
+
+# 边界处理
+boundary:
+  buffer_m: 0.0           # 范围外扩（米）：同时用于裁剪范围外扩 + 边界接触判定缓冲
+  clean_isolates: false   # 清理孤立边界分量：剔除「不接触范围边界、游离主网之外」的碎片分量（保留主分量与触边分量）
+
+# 缺口补采
+gapfill:
+  connectivity_queries: 0 # 每轮补采最多安排的补采查询数
+  extend_m: 200.0         # 单级缺口外延距离（米）
+  extend_levels: [120.0, 250.0]   # 分级外延（米），依次补采：先补短缺口、再补长缺口
+  gap_center: true        # 缺口居中：OD 起终点在缺口两侧，让缺口位于行程中间
+  incremental_dedup: true # 补采增量去重：只对新增段做几何合并 + 继承旧属性，避免全量重跑
+  junction_gap: false     # 路口缺口补采：同名直行道路在路口断开的悬挂端点对（优先于分级外延执行）
+  junction_max_dist_m: 150.0   # 路口缺口：两个悬挂端点间最大距离（米）
+  junction_angle_threshold: 40.0  # 路口缺口：缺口方向共线夹角阈值（度）
+  junction_extend_m: 120.0      # 路口缺口：OD 两端沿已有路回延距离（米）
+
+# 运行方式
+run:
+  execute: true           # false 时只预览计划（不发请求）
+  budget: 0               # 运行时硬预算：本次最多实际发出的请求数（0=不限，命中缓存不计），防止配额意外打爆
+  multi_core: false       # 预留：多核并行（请求仍串行限频）
+  core_num: 1
+  chunk_num: 1            # 分块采集：每边分块数（1=不分块；2=2×2=4 块，逐块采集后自动合并）
+  chunk_overlap_m: 0.0    # 分块重叠外扩（米）；0=自动取最细格网间距，保证边界道路被相邻块重复采到
+  fetch_workers: 1        # 并发抓取线程数（>1 并发，配合多 key 分摊；默认 1 串行）
+  fetch_qps: 2.0          # 并发抓取全局限频（次/秒），保守默认，规避高德限频/封禁
+  retry_times: 3          # 网络/HTTP 类错误重试次数（每个 key 总尝试次数，含首次；key 类错误直接换 key 不退避）
+  retry_backoff: 1.0      # 重试退避基座（秒），指数退避 base*2^i（1s, 2s, 4s ...）
+  monitor_interval: 0     # 采样收益监控：每 N 次请求记录一次去重长度快照（0=关闭，仅累计原始长度）
+  dedup_cache: true       # 按（步骤指纹+裁剪范围）缓存去重结果，改后处理参数重跑时秒过
+  compute_chunk_m: 0.0    # 去重切分的计算分块边长（米）；0=不分块（全量 unary_union）。大范围（全市级）建议 5000，
+                          #   分块后内存/耗时不再随范围平方增长，增量补采只重算受影响块
+
+# 输出
+outputs:
+  dir: "outputs/roads"    # 成果目录
+  fmt: "both"          # geojson | shp | both
+  cache_dir: ".amap-cache/default"
+
+# 路网优化（optimize 子命令：amap_roads optimize）
+# 输出到 <outputs.dir>/optimize/ 目录，文件名 links_optimized / nodes_optimized，
+# 输出格式遵循 outputs.fmt（geojson / shp / both）
+optimize:
+  links: ""               # 输入 link 路网文件（GeoJSON / Shapefile），必填
+  nodes: ""               # 输入 node 文件（可选，留空则从 link 几何重建端点拓扑）
+  dedup_duplicates: false # 自动去重：合并同一端点对、dir=双向(0)的冗余 link（删除重复记录，保留一条）
+  merge_bidirectional: false # 去重时是否把 dir=1/-1 单向双线也压成单线（一般不需要，谨慎开启）
+  remove_pseudo: false    # 去伪节点：合并 degree=2 中间节点处共线 link（简化直路链）
+  angle_threshold: 40.0   # 去伪节点共线夹角阈值（度）：两 link 在节点处偏离共线小于该值视为同路
+  min_branch_m: 0.0       # 悬挂短枝修剪阈值（米）：迭代删除 degree=1 且长度小于该值的悬挂枝（0=不修剪）

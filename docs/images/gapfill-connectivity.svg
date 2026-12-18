@@ -1,0 +1,47 @@
+<svg viewBox="0 0 680 430" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>缺口补采：识别悬挂端点并沿断口方向外延生成补采 OD</title>
+<desc>悬挂端点（度数=1 的断头）沿断口方向外延 200m 得到外延点，生成从外延点指向断点的补采 OD，让路线穿过缺口</desc>
+<defs>
+  <marker id="arrG" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#E07030"/>
+  </marker>
+</defs>
+
+<text x="40" y="34" font-family="sans-serif" font-size="16" font-weight="600" fill="#2C2C2A">⑤ 缺口补采：识别悬挂端点，沿断口方向外延生成补采 OD</text>
+<text x="40" y="56" font-family="sans-serif" font-size="12.5" fill="#5F5E5A">gapfill.connectivity_queries &gt; 0 时启用；悬挂端点 = 度数为 1 的「断头」节点</text>
+
+<text x="170" y="90" font-family="sans-serif" font-size="13.5" font-weight="600" fill="#185FA5" text-anchor="middle">A. 识别悬挂端点（断头）</text>
+<text x="500" y="90" font-family="sans-serif" font-size="13.5" font-weight="600" fill="#E07030" text-anchor="middle">B. 沿断口方向外延，生成补采 OD</text>
+
+<!-- A 栏：交叉口 + 断头路 -->
+<g stroke="#185FA5" stroke-width="3" fill="none">
+  <line x1="250" y1="115" x2="250" y2="265"/>
+  <line x1="250" y1="190" x2="145" y2="190"/>
+</g>
+<circle cx="250" cy="190" r="6" fill="#185FA5"/>
+<circle cx="145" cy="190" r="8" fill="none" stroke="#C0392B" stroke-width="2.5"/>
+<text x="250" y="82" font-family="sans-serif" font-size="12" fill="#5F5E5A" text-anchor="middle">交叉口（度数 &gt; 1，正常）</text>
+<text x="145" y="165" font-family="sans-serif" font-size="12" font-weight="600" fill="#C0392B" text-anchor="middle">悬挂端点</text>
+<text x="145" y="180" font-family="sans-serif" font-size="12" fill="#C0392B" text-anchor="middle">（度数 = 1）</text>
+
+<!-- B 栏：外延 + 补采 OD -->
+<g stroke="#185FA5" stroke-width="3" fill="none">
+  <line x1="590" y1="115" x2="590" y2="265"/>
+  <line x1="590" y1="190" x2="485" y2="190"/>
+</g>
+<circle cx="590" cy="190" r="6" fill="#185FA5"/>
+<circle cx="485" cy="190" r="8" fill="none" stroke="#C0392B" stroke-width="2.5"/>
+<line x1="485" y1="190" x2="435" y2="190" stroke="#B4B2A9" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="435" cy="190" r="6" fill="#E07030"/>
+<line x1="438" y1="190" x2="481" y2="190" stroke="#E07030" stroke-width="3" marker-end="url(#arrG)"/>
+<text x="485" y="165" font-family="sans-serif" font-size="12" font-weight="600" fill="#C0392B" text-anchor="middle">断点</text>
+<text x="430" y="160" font-family="sans-serif" font-size="12" font-weight="600" fill="#E07030" text-anchor="middle">外延点</text>
+<text x="460" y="218" font-family="sans-serif" font-size="11.5" fill="#5F5E5A" text-anchor="middle">外延 200m</text>
+<text x="460" y="145" font-family="sans-serif" font-size="11.5" fill="#E07030" text-anchor="middle">补采 OD</text>
+
+<text x="40" y="312" font-family="sans-serif" font-size="13" font-weight="600" fill="#2C2C2A">关键点</text>
+<text x="40" y="338" font-family="sans-serif" font-size="12.5" fill="#5F5E5A">补采 OD 的 origin = 外延点、destination = 断点，让规划路线「穿过」这个缺口，带回缺口处真实存在的道路；</text>
+<text x="40" y="360" font-family="sans-serif" font-size="12.5" fill="#5F5E5A">补采回来的路线并入主路网，重新「去重切分 → 拓扑构建」，缺口处道路被补齐。</text>
+<text x="40" y="382" font-family="sans-serif" font-size="12.5" fill="#5F5E5A">connectivity_queries = 最多补采的悬挂端点个数（每个端点生成 1 条 OD，消耗等量请求）。</text>
+<text x="40" y="410" font-family="sans-serif" font-size="12.5" fill="#5F5E5A">当前为简化实现：每个断点固定外延 200 m（extend_m 硬编码），且按拓扑顺序取前 N 个、未按重要性排序。</text>
+</svg>

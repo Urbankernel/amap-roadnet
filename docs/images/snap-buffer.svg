@@ -1,0 +1,33 @@
+<svg viewBox="0 0 680 400" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>端点吸附：合并错位端点消除假断点</title>
+<desc>两条线段的端点错位（相距小于 snap_buffer_m），吸附后归并为同一点，两条线连通</desc>
+
+<text x="40" y="34" font-family="sans-serif" font-size="16" font-weight="600" fill="#2C2C2A">⑥ 端点吸附：合并错位端点，消除「假断点」</text>
+<text x="40" y="56" font-family="sans-serif" font-size="12.5" fill="#5F5E5A">topology.snap_buffer_m &gt; 0 时启用；投影距离 &lt; 阈值的端点归并到同一点</text>
+
+<text x="170" y="90" font-family="sans-serif" font-size="13.5" font-weight="600" fill="#185FA5" text-anchor="middle">A. 吸附前：端点错位 → 假断点</text>
+<text x="500" y="90" font-family="sans-serif" font-size="13.5" font-weight="600" fill="#E07030" text-anchor="middle">B. 吸附后：归并为同一点 → 连通</text>
+
+<!-- A 栏：两条错位线段 -->
+<line x1="110" y1="180" x2="250" y2="180" stroke="#185FA5" stroke-width="3.5"/>
+<line x1="260" y1="208" x2="360" y2="208" stroke="#185FA5" stroke-width="3.5"/>
+<circle cx="250" cy="180" r="5" fill="#185FA5"/>
+<circle cx="260" cy="208" r="5" fill="#185FA5"/>
+<circle cx="250" cy="180" r="40" fill="none" stroke="#B4B2A9" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="250" y="152" font-family="sans-serif" font-size="12" font-weight="600" fill="#185FA5" text-anchor="middle">P1</text>
+<text x="260" y="240" font-family="sans-serif" font-size="12" font-weight="600" fill="#185FA5" text-anchor="middle">P2</text>
+<text x="190" y="252" font-family="sans-serif" font-size="11.5" fill="#5F5E5A" text-anchor="middle">两端点相距 &lt; snap_buffer_m</text>
+<text x="190" y="274" font-family="sans-serif" font-size="11.5" fill="#C0392B" text-anchor="middle">各自独立 → 建出两个 node → 断头</text>
+
+<!-- B 栏：吸附后连通 -->
+<line x1="420" y1="195" x2="520" y2="195" stroke="#185FA5" stroke-width="3.5"/>
+<line x1="520" y1="195" x2="620" y2="195" stroke="#185FA5" stroke-width="3.5"/>
+<circle cx="520" cy="195" r="6" fill="#E07030"/>
+<text x="520" y="168" font-family="sans-serif" font-size="12" font-weight="600" fill="#E07030" text-anchor="middle">归并为同一点</text>
+<text x="520" y="238" font-family="sans-serif" font-size="11.5" fill="#5F5E5A" text-anchor="middle">合并成同一个 node，两条线连通</text>
+
+<text x="40" y="318" font-family="sans-serif" font-size="13" font-weight="600" fill="#2C2C2A">关键点</text>
+<text x="40" y="344" font-family="sans-serif" font-size="12.5" fill="#5F5E5A">并查集把「两两距离 &lt; snap_buffer_m」的端点归并成一组，每组取一个代表坐标，吸附后重新建节点；</text>
+<text x="40" y="366" font-family="sans-serif" font-size="12.5" fill="#5F5E5A">阈值应设得偏小（一般 1~5 m），宁小勿大——并查集是传递闭包，过大可能连锁吸附、错误合并道路；</text>
+<text x="40" y="388" font-family="sans-serif" font-size="12.5" fill="#5F5E5A">判定为严格小于（&lt;，不含等于）；距离在平面投影坐标（plain_crs）下按米精确度量。</text>
+</svg>

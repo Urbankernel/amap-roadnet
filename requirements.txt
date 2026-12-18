@@ -1,0 +1,6 @@
+shapely>=2.0
+geopandas>=0.14
+requests>=2.31
+pandas>=2.0
+pyproj>=3.4
+pyyaml>=6.0

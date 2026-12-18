@@ -1,0 +1,67 @@
+<svg viewBox="0 0 680 380" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>OD 拆分：按途经点上限切段、首尾相接</title>
+<desc>一条 24 点序列按每段 1 起点加 10 途经点加 1 终点切成 3 段，上一段终点等于下一段起点</desc>
+<defs>
+  <marker id="arrO" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#5F5E5A"/>
+  </marker>
+</defs>
+
+<text x="40" y="34" font-family="sans-serif" font-size="16" font-weight="600" fill="#2C2C2A">③ OD 拆分：一条序列切成「带途经点」的 OD</text>
+<text x="40" y="56" font-family="sans-serif" font-size="12.5" fill="#5F5E5A">每个 OD = 1 起点 + 最多 10 途经点 + 1 终点；上一段终点 = 下一段起点（首尾相接）</text>
+
+<!-- 点序列 -->
+<g>
+  <!-- 途经点（灰小圆）1-10 -->
+  <circle cx="55" cy="140" r="4" fill="#B4B2A9"/><circle cx="80" cy="140" r="4" fill="#B4B2A9"/><circle cx="105" cy="140" r="4" fill="#B4B2A9"/><circle cx="130" cy="140" r="4" fill="#B4B2A9"/><circle cx="155" cy="140" r="4" fill="#B4B2A9"/><circle cx="180" cy="140" r="4" fill="#B4B2A9"/><circle cx="205" cy="140" r="4" fill="#B4B2A9"/><circle cx="230" cy="140" r="4" fill="#B4B2A9"/><circle cx="255" cy="140" r="4" fill="#B4B2A9"/><circle cx="280" cy="140" r="4" fill="#B4B2A9"/>
+  <!-- 途经点（灰小圆）12-21 -->
+  <circle cx="55" cy="250" r="4" fill="#B4B2A9"/><circle cx="80" cy="250" r="4" fill="#B4B2A9"/><circle cx="105" cy="250" r="4" fill="#B4B2A9"/><circle cx="130" cy="250" r="4" fill="#B4B2A9"/><circle cx="155" cy="250" r="4" fill="#B4B2A9"/><circle cx="180" cy="250" r="4" fill="#B4B2A9"/><circle cx="205" cy="250" r="4" fill="#B4B2A9"/><circle cx="230" cy="250" r="4" fill="#B4B2A9"/><circle cx="255" cy="250" r="4" fill="#B4B2A9"/><circle cx="280" cy="250" r="4" fill="#B4B2A9"/>
+</g>
+
+<!-- 箭头线：行1 起点0 -> 终点11 -->
+<line x1="45" y1="140" x2="52" y2="140" stroke="#5F5E5A" stroke-width="2" marker-end="url(#arrO)"/>
+<line x1="283" y1="140" x2="300" y2="140" stroke="#5F5E5A" stroke-width="2" marker-end="url(#arrO)"/>
+<!-- 行2 起点11 -> 终点22 -->
+<line x1="45" y1="250" x2="52" y2="250" stroke="#5F5E5A" stroke-width="2" marker-end="url(#arrO)"/>
+<line x1="283" y1="250" x2="300" y2="250" stroke="#5F5E5A" stroke-width="2" marker-end="url(#arrO)"/>
+<!-- 行3 起点22 -> 终点23 -->
+<line x1="45" y1="340" x2="70" y2="340" stroke="#5F5E5A" stroke-width="2" marker-end="url(#arrO)"/>
+
+<!-- 起点 0（蓝） -->
+<circle cx="40" cy="140" r="8" fill="#185FA5"/>
+<!-- 终点/起点 11（双色） -->
+<circle cx="305" cy="140" r="8" fill="#185FA5"/>
+<path d="M305,132 A8,8 0 0 1 305,148 Z" fill="#E07030"/>
+<!-- 终点/起点 22（双色） -->
+<circle cx="305" cy="250" r="8" fill="#185FA5"/>
+<path d="M305,242 A8,8 0 0 1 305,258 Z" fill="#E07030"/>
+<circle cx="40" cy="250" r="8" fill="#185FA5"/>
+<path d="M40,242 A8,8 0 0 1 40,258 Z" fill="#E07030"/>
+<!-- 终点 23（橙） -->
+<circle cx="75" cy="340" r="8" fill="#E07030"/>
+
+<!-- 关键数字标签 -->
+<g font-family="sans-serif" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">
+  <text x="40" y="144">0</text>
+  <text x="305" y="144">11</text>
+  <text x="40" y="254">11</text>
+  <text x="305" y="254">22</text>
+  <text x="75" y="344">23</text>
+</g>
+
+<!-- 行标签 -->
+<g font-family="sans-serif" font-size="12" fill="#2C2C2A">
+  <text x="330" y="130" font-weight="600" fill="#185FA5">OD 1</text>
+  <text x="330" y="145" fill="#5F5E5A">origin=0 · 途经点 1..10 · dest=11</text>
+  <text x="330" y="240" font-weight="600" fill="#185FA5">OD 2</text>
+  <text x="330" y="255" fill="#5F5E5A">origin=11 · 途经点 12..21 · dest=22</text>
+  <text x="330" y="330" font-weight="600" fill="#185FA5">OD 3</text>
+  <text x="330" y="345" fill="#5F5E5A">origin=22 · dest=23（末段不足 10 个途经点）</text>
+</g>
+
+<!-- 首尾相接说明 -->
+<line x1="305" y1="148" x2="40" y2="242" stroke="#B4B2A9" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="150" y="205" font-family="sans-serif" font-size="11.5" fill="#5F5E5A" text-anchor="middle">上一段终点 = 下一段起点（点 11 承上启下）</text>
+
+<text x="40" y="372" font-family="sans-serif" font-size="12.5" fill="#5F5E5A">每段最多 12 个位置（1 起点 + 10 途经点 + 1 终点），对应高德单次请求的途经点上限。</text>
+</svg>

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "amap-roadnet"
+version = "0.1.0"
+description = "Extract road networks from AMap (高德地图) driving-route polylines — grid sampling + snake waypoint OD pairs → route-planning API → geometry dedup & intersection splitting → topological link/node network (GeoJSON / Shapefile, WGS-84). Supports admin/bbox/polygon scopes, multi-key rotation, and resumable checkpoint caching. Research / education use only."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "requests>=2.31",
+    "shapely>=2.0",
+    "geopandas>=0.14",
+    "pandas>=2.0",
+    "pyproj>=3.4",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+# 安装后可直接在命令行使用：amap_roads --help
+amap_roads = "amap_roads.cli:main"
+
+[tool.setuptools]
+packages = ["amap_roads"]
